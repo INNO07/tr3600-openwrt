@@ -1,6 +1,11 @@
 name: TR3600 dual-IP build
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish both verified images to Releases
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -64,3 +69,38 @@ jobs:
           path: TR3600-build-kit/artifacts/
           retention-days: 14
           if-no-files-found: warn
+
+  release:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify and publish both LAN variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir out
+          for ip in 192.168.1.1 192.168.10.1; do
+            gh run download "$GITHUB_RUN_ID" -n "TR3600-$ip-$GITHUB_RUN_NUMBER" -D "$ip"
+            file="openwrt-25.12.5-mediatek-filogic-cudy_tr3600-v1-lan$ip-20261031-squashfs-sysupgrade.bin"
+            (cd "$ip" && sha256sum -c SHA256SUMS && test -s "$file" && sha256sum "$file" | grep -Fx -f - SHA256SUMS)
+            cp "$ip/$file" "out/${file/20261031/build$GITHUB_RUN_NUMBER}"
+          done
+          cd out
+          sha256sum *.bin > SHA256SUMS
+          gh release create "v25.12.5-dual-$GITHUB_RUN_NUMBER" *.bin SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Cudy TR3600 V1 · OpenWrt 25.12.5 · 双版本 #$GITHUB_RUN_NUMBER" \
+            --notes "仅适用于 Cudy TR3600 V1。按默认管理地址选择一个 sysupgrade.bin，刷写前核对 SHA256SUMS。
+
+          - lan192.168.1.1（固件一）原版本有实机可用反馈。
+          - lan192.168.10.1（固件二）尚未实测。
+
+          本次按原配置重新编译，两份新镜像均通过构建检查，尚未实机验证。原厂系统勿直接刷入。请先备份，切换默认地址时不要保留配置。兼容性检查失败时切勿强刷。
+
+          [构建记录](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)"
