@@ -2,16 +2,16 @@
 
 ## 固件下载与实测情况
 
-固件正在重新编译，发布后可直接在 [Releases](https://github.com/INNO07/tr3600-openwrt/releases) 的 Assets 中按文件名下载一个 sysupgrade.bin，无需自行编译。仅适用于 **Cudy TR3600 V1**。仓库中的构建包和 GitHub 自动生成的 Source code 压缩包均不可刷写。
+仅适用于 **Cudy TR3600 V1**。按默认管理地址选择一个已编译好的固件，点击即可下载，无需解压或自行编译。
 
-| 版本 | 默认管理地址 | 文件名标识 | 实机反馈 |
-| --- | --- | --- | --- |
-| 固件一 | 192.168.1.1 | lan192.168.1.1 | **原版本已实测可用** |
-| 固件二 | 192.168.10.1 | lan192.168.10.1 | **尚未实测** |
+| 默认管理地址 | 直接下载（约 29.2 MiB） | 实机反馈 |
+| --- | --- | --- |
+| 192.168.1.1 | [下载固件一 .bin](https://github.com/INNO07/tr3600-openwrt/releases/download/v25.12.5-dual-5/openwrt-25.12.5-mediatek-filogic-cudy_tr3600-v1-lan192.168.1.1-build5-squashfs-sysupgrade.bin) | 原版本已实测可用，本次重编译后尚未实测 |
+| 192.168.10.1 | [下载固件二 .bin](https://github.com/INNO07/tr3600-openwrt/releases/download/v25.12.5-dual-5/openwrt-25.12.5-mediatek-filogic-cudy_tr3600-v1-lan192.168.10.1-build5-squashfs-sysupgrade.bin) | 尚未实测 |
 
-[双版本构建 #4](https://github.com/INNO07/tr3600-openwrt/actions/runs/41155214587) 已通过编译和镜像检查。两个版本共用软件包和硬件补丁，默认 LAN 地址、广播地址和救援地址随网段变化。若上级路由使用 192.168.1.0/24，可考虑固件二以避开网段冲突。
+[SHA256 校验文件](https://github.com/INNO07/tr3600-openwrt/releases/download/v25.12.5-dual-5/SHA256SUMS) · [发布说明](https://github.com/INNO07/tr3600-openwrt/releases/tag/v25.12.5-dual-5)
 
-实测反馈仅针对已使用的固件一，未逐项验证所有插件、双槽升级或长期稳定性。重新编译的镜像需单独验证。
+两个版本均已通过构建检查和下载校验。软件包与硬件补丁相同，默认 LAN 地址、广播地址和救援地址随网段变化。若上级路由使用 192.168.1.0/24，可选择固件二避开网段冲突。
 
 ## 刷写前请确认
 
